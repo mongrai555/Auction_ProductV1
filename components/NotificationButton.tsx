@@ -174,7 +174,6 @@ export default function NotificationButton({
         Get notified when:
         <ul className="mt-1 ml-4 space-y-1">
           <li>• Someone outbids you</li>
-          <li>• Auction is ending soon (5 minutes)</li>
         </ul>
       </div>
 

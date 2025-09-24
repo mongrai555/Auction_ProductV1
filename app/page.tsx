@@ -30,9 +30,7 @@ export default function Home() {
         )
       );
       // Redirect to payment page (simulate)
-      setTimeout(() => {
-        alert(`Congratulations! Product "${product.title}" auction has ended. Redirecting to payment...`);
-      }, 1000);
+      // Alert notification removed
     } else {
       // No bids, reset auction
       handleAuctionReset(productId);

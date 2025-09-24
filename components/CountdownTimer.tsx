@@ -178,12 +178,6 @@ export default function CountdownTimer({
           <div className="text-xs text-gray-600">SECS</div>
         </div>
       </div>
-      
-      {timeLeft.total < 3600000 && (
-        <div className="mt-2 text-center text-red-600 font-semibold animate-pulse">
-          ⚠️ Ending Soon!
-        </div>
-      )}
     </div>
   );
 }
