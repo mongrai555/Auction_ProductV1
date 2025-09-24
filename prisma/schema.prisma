@@ -1,79 +1,112 @@
-// Prisma schema file for the auction platform database
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql" // or "mysql", "sqlite", etc.
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
-// User model for authentication and user management
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  username  String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                String    @id @default(cuid())
+  email             String    @unique
+  phone             String?   @unique
+  password          String?
+  name              String?
+  username          String?   @unique
+  emailVerified     Boolean   @default(false)
+  phoneVerified     Boolean   @default(false)
+  profileImage      String?
+  provider          String?   // google, local
+  providerId        String?
+  otpCode           String?
+  otpExpiry         DateTime?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
   
   // Relations
-  bids      Bid[]
-  products  Product[]
-  payments  Payment[]
+  bids              Bid[]
+  products          Product[]
+  payments          Payment[]
+  sessions          Session[]
   
   @@map("users")
 }
 
-// Product model for auction items
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("sessions")
+}
+
 model Product {
   id          String   @id @default(cuid())
   title       String
   description String
-  imageUrl    String?
   startPrice  Float
-  currentPrice Float   @default(0)
-  endDate     DateTime
-  isActive    Boolean  @default(true)
+  currentPrice Float?
+  imageUrl    String?
+  startTime   DateTime
+  endTime     DateTime
+  status      String   @default("active") // active, ended, cancelled
+  sellerId    String
+  winnerId    String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   
-  // Relations
-  sellerId    String
   seller      User     @relation(fields: [sellerId], references: [id])
   bids        Bid[]
+  payments    Payment[]
   
   @@map("products")
 }
 
-// Bid model for auction bids
 model Bid {
   id        String   @id @default(cuid())
   amount    Float
+  productId String
+  bidderId  String
   createdAt DateTime @default(now())
   
-  // Relations
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  productId String
   product   Product  @relation(fields: [productId], references: [id])
+  bidder    User     @relation(fields: [bidderId], references: [id])
   
   @@map("bids")
 }
 
-// Payment model for transaction records
 model Payment {
-  id            String   @id @default(cuid())
-  amount        Float
-  status        String   // "pending", "completed", "failed"
-  paymentMethod String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id        String   @id @default(cuid())
+  amount    Float
+  status    String   @default("pending") // pending, completed, failed
+  method    String   // credit_card, bank_transfer, etc.
+  productId String
+  payerId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   
-  // Relations
-  userId        String
-  user          User     @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+  payer     User     @relation(fields: [payerId], references: [id])
   
   @@map("payments")
+}
+
+model OTPVerification {
+  id        String   @id @default(cuid())
+  email     String?
+  phone     String?
+  code      String
+  type      String   // registration, login, password_reset
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  @@map("otp_verifications")
 }

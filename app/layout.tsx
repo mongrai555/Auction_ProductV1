@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Banner from "../components/Banner";
+import AuthProvider from "../components/AuthProvider";
 import { LanguageProvider } from "../lib/language";
 import "../styles/globals.css";
 
@@ -29,12 +30,14 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <LanguageProvider>
-          <Banner />
-          <main className="min-h-screen bg-gray-50">
-            {children}
-          </main>
-        </LanguageProvider>
+        <AuthProvider>
+          <LanguageProvider>
+            <Banner />
+            <main className="min-h-screen bg-gray-50">
+              {children}
+            </main>
+          </LanguageProvider>
+        </AuthProvider>
       </body>
     </html>
   );
