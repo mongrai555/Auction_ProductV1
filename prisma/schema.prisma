@@ -1,0 +1,79 @@
+// Prisma schema file for the auction platform database
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // or "mysql", "sqlite", etc.
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication and user management
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  bids      Bid[]
+  products  Product[]
+  payments  Payment[]
+  
+  @@map("users")
+}
+
+// Product model for auction items
+model Product {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  imageUrl    String?
+  startPrice  Float
+  currentPrice Float   @default(0)
+  endDate     DateTime
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id])
+  bids        Bid[]
+  
+  @@map("products")
+}
+
+// Bid model for auction bids
+model Bid {
+  id        String   @id @default(cuid())
+  amount    Float
+  createdAt DateTime @default(now())
+  
+  // Relations
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  
+  @@map("bids")
+}
+
+// Payment model for transaction records
+model Payment {
+  id            String   @id @default(cuid())
+  amount        Float
+  status        String   // "pending", "completed", "failed"
+  paymentMethod String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  
+  @@map("payments")
+}
