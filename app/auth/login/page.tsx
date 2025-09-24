@@ -9,9 +9,7 @@ interface FormData {
   email: string;
   phone: string;
   password: string;
-  otp: string;
-  usePhone: boolean;
-  useOTP: boolean;
+  loginMethod: 'email' | 'phone';
 }
 
 export default function LoginPage() {
@@ -19,21 +17,18 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
   const [formData, setFormData] = useState<FormData>({
     email: '',
     phone: '',
     password: '',
-    otp: '',
-    usePhone: false,
-    useOTP: false,
+    loginMethod: 'email',
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value, type } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]: value,
     }));
     setError('');
   };
@@ -49,8 +44,8 @@ export default function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           step: 'password',
-          email: formData.usePhone ? undefined : formData.email,
-          phone: formData.usePhone ? formData.phone : undefined,
+          email: formData.loginMethod === 'phone' ? undefined : formData.email,
+          phone: formData.loginMethod === 'phone' ? formData.phone : undefined,
           password: formData.password,
         }),
       });
@@ -81,78 +76,7 @@ export default function LoginPage() {
     }
   };
 
-  const sendOTP = async () => {
-    setLoading(true);
-    setError('');
-    
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          step: 'send_otp',
-          email: formData.usePhone ? undefined : formData.email,
-          phone: formData.usePhone ? formData.phone : undefined,
-        }),
-      });
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccess('OTP ถูกส่งแล้ว กรุณาตรวจสอบ ' + (formData.usePhone ? 'SMS' : 'อีเมล'));
-        setOtpSent(true);
-      } else {
-        setError(data.error || 'เกิดข้อผิดพลาด');
-      }
-    } catch {
-      setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const verifyOTP = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          step: 'verify_otp',
-          email: formData.usePhone ? undefined : formData.email,
-          phone: formData.usePhone ? formData.phone : undefined,
-          otp: formData.otp,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        // Store token and user data
-        localStorage.setItem('auth_token', data.token);
-        localStorage.setItem('user_data', JSON.stringify(data.user));
-        
-        setSuccess('เข้าสู่ระบบสำเร็จ! กำลังเข้าสู่หน้าหลัก...');
-        
-        // Emit custom event to notify other components of auth change
-        window.dispatchEvent(new CustomEvent('authStateChanged'));
-        
-        setTimeout(() => {
-          router.push('/');
-          window.location.reload(); // Force reload to update auth state
-        }, 1500);
-      } else {
-        setError(data.error || 'รหัส OTP ไม่ถูกต้อง');
-      }
-    } catch {
-      setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleGoogleSignIn = () => {
     signIn('google', { callbackUrl: '/' });
@@ -162,12 +86,12 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-black">
             เข้าสู่ระบบ
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-center text-sm text-black">
             หรือ{' '}
-            <Link href="/auth/register" className="font-medium text-indigo-600 hover:text-indigo-500">
+            <Link href="/auth/register" className="font-medium text-blue-600 hover:text-blue-500">
               สมัครสมาชิก
             </Link>
           </p>
@@ -189,32 +113,34 @@ export default function LoginPage() {
           {/* Login Method Selection */}
           <div className="space-y-4">
             <div className="flex space-x-4">
-              <label className="flex items-center">
+              <label className="flex items-center text-black">
                 <input
-                  type="checkbox"
-                  name="usePhone"
-                  checked={formData.usePhone}
+                  type="radio"
+                  name="loginMethod"
+                  value="email"
+                  checked={formData.loginMethod === 'email'}
                   onChange={handleInputChange}
                   className="mr-2"
                 />
-                ใช้เบอร์โทรศัพท์
+                อีเมล
               </label>
-              <label className="flex items-center">
+              <label className="flex items-center text-black">
                 <input
-                  type="checkbox"
-                  name="useOTP"
-                  checked={formData.useOTP}
+                  type="radio"
+                  name="loginMethod"
+                  value="phone"
+                  checked={formData.loginMethod === 'phone'}
                   onChange={handleInputChange}
                   className="mr-2"
                 />
-                เข้าสู่ระบบด้วย OTP
+                เบอร์โทร
               </label>
             </div>
           </div>
 
           {/* Email/Phone Input */}
           <div>
-            {formData.usePhone ? (
+            {formData.loginMethod === 'phone' ? (
               <input
                 id="phone"
                 name="phone"
@@ -222,7 +148,7 @@ export default function LoginPage() {
                 required
                 value={formData.phone}
                 onChange={handleInputChange}
-                className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-400 text-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
                 placeholder="เบอร์โทรศัพท์"
               />
             ) : (
@@ -233,82 +159,37 @@ export default function LoginPage() {
                 required
                 value={formData.email}
                 onChange={handleInputChange}
-                className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-400 text-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
                 placeholder="อีเมล"
               />
             )}
           </div>
 
-          {/* Password or OTP Login */}
-          {!formData.useOTP ? (
-            // Password Login
-            <div className="space-y-4">
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={formData.password}
-                onChange={handleInputChange}
-                className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                placeholder="รหัสผ่าน"
-              />
-              
-              <button
-                type="submit"
-                onClick={handlePasswordLogin}
-                disabled={loading || (!formData.email && !formData.phone) || !formData.password}
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-              >
-                {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
-              </button>
-            </div>
-          ) : (
-            // OTP Login
-            <div className="space-y-4">
-              {!otpSent ? (
-                <button
-                  type="button"
-                  onClick={sendOTP}
-                  disabled={loading || (!formData.email && !formData.phone)}
-                  className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-                >
-                  {loading ? 'กำลังส่ง...' : 'ส่งรหัส OTP'}
-                </button>
-              ) : (
-                <div className="space-y-4">
-                  <input
-                    id="otp"
-                    name="otp"
-                    type="text"
-                    required
-                    value={formData.otp}
-                    onChange={handleInputChange}
-                    className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
-                    placeholder="รหัส OTP 6 หลัก"
-                    maxLength={6}
-                  />
-                  
-                  <button
-                    type="submit"
-                    onClick={verifyOTP}
-                    disabled={loading || formData.otp.length !== 6}
-                    className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
-                  >
-                    {loading ? 'กำลังยืนยัน...' : 'ยืนยันและเข้าสู่ระบบ'}
-                  </button>
-                  
-                  <button
-                    type="button"
-                    onClick={sendOTP}
-                    className="w-full text-center text-sm text-indigo-600 hover:text-indigo-500"
-                  >
-                    ส่งรหัส OTP ใหม่
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+          {/* Password Login */}
+          <div className="space-y-4">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              value={formData.password}
+              onChange={handleInputChange}
+              className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-400 text-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+              placeholder="รหัสผ่าน"
+            />
+            
+            <button
+              type="submit"
+              onClick={handlePasswordLogin}
+              disabled={loading || 
+                ((formData.loginMethod === 'email' && !formData.email) ||
+                 (formData.loginMethod === 'phone' && !formData.phone) ||
+                 !formData.password)}
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+            >
+              {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+            </button>
+          </div>
 
           {/* Google Sign In */}
           <div>
@@ -317,14 +198,14 @@ export default function LoginPage() {
                 <div className="w-full border-t border-gray-300" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-gray-50 text-gray-500">หรือ</span>
+                <span className="px-2 bg-gray-50 text-black">หรือ</span>
               </div>
             </div>
             
             <button
               type="button"
               onClick={handleGoogleSignIn}
-              className="group relative w-full flex justify-center py-2 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mt-4"
+              className="group relative w-full flex justify-center py-2 px-4 border border-gray-300 text-sm font-medium rounded-md text-black bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mt-4"
             >
               <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -338,7 +219,7 @@ export default function LoginPage() {
 
           {/* Forgot Password Link */}
           <div className="text-center">
-            <Link href="/auth/forgot-password" className="text-sm text-indigo-600 hover:text-indigo-500">
+            <Link href="/auth/forgot-password" className="text-sm text-black hover:text-gray-700">
               ลืมรหัสผ่าน?
             </Link>
           </div>
