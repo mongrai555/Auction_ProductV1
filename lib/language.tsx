@@ -98,6 +98,108 @@ const translations = {
     en: 'Quick Access'
   },
   
+  // Payment
+  'payment.title': {
+    th: 'ชำระเงิน',
+    en: 'Payment'
+  },
+  'payment.order_info': {
+    th: 'ข้อมูลคำสั่งซื้อ',
+    en: 'Order Information'
+  },
+  'payment.item_name': {
+    th: 'ชื่อสินค้า',
+    en: 'Item Name'
+  },
+  'payment.winning_bid': {
+    th: 'ราคาที่ชนะประมูล',
+    en: 'Winning Bid'
+  },
+  'payment.total_amount': {
+    th: 'ยอดรวม',
+    en: 'Total Amount'
+  },
+  'payment.select_method': {
+    th: 'เลือกช่องทางจ่ายเงิน',
+    en: 'Select Payment Method'
+  },
+  'payment.credit_card': {
+    th: 'บัตรเครดิต/เดบิต',
+    en: 'Credit/Debit Card'
+  },
+  'payment.bank_transfer': {
+    th: 'โอนผ่านธนาคาร',
+    en: 'Bank Transfer'
+  },
+  'payment.promptpay': {
+    th: 'พร้อมเพย์ QR',
+    en: 'PromptPay QR'
+  },
+  'payment.cardholder_name': {
+    th: 'ชื่อผู้ถือบัตร',
+    en: 'Cardholder Name'
+  },
+  'payment.card_number': {
+    th: 'หมายเลขบัตร',
+    en: 'Card Number'
+  },
+  'payment.expiry_date': {
+    th: 'วันหมดอายุ',
+    en: 'Expiry Date'
+  },
+  'payment.cvv': {
+    th: 'รหัส CVV',
+    en: 'CVV Code'
+  },
+  'payment.card_type': {
+    th: 'ประเภทบัตร',
+    en: 'Card Type'
+  },
+  'payment.account_name': {
+    th: 'ชื่อบัญชี',
+    en: 'Account Name'
+  },
+  'payment.account_number': {
+    th: 'หมายเลขบัญชี',
+    en: 'Account Number'
+  },
+  'payment.select_bank': {
+    th: 'เลือกธนาคาร',
+    en: 'Select Bank'
+  },
+  'payment.confirm_payment': {
+    th: 'ยืนยันการชำระเงิน',
+    en: 'Confirm Payment'
+  },
+  'payment.processing': {
+    th: 'กำลังดำเนินการ...',
+    en: 'Processing...'
+  },
+  'payment.scan_qr': {
+    th: 'สแกน QR Code เพื่อชำระเงิน',
+    en: 'Scan QR Code to Pay'
+  },
+  'payment.qr_instructions': {
+    th: 'คำแนะนำการชำระเงิน',
+    en: 'Payment Instructions'
+  },
+  'payment.step1': {
+    th: '1. เปิดแอปธนาคารหรือแอปที่รองรับ PromptPay',
+    en: '1. Open your banking app or PromptPay-supported app'
+  },
+  'payment.step2': {
+    th: '2. สแกน QR Code ด้านบน',
+    en: '2. Scan the QR Code above'
+  },
+  'payment.step3': {
+    th: '3. ตรวจสอบจำนวนเงินและยืนยันการโอน',
+    en: '3. Verify the amount and confirm the transfer'
+  },
+  'payment.amount': {
+    th: 'จำนวนเงิน',
+    en: 'Amount'
+  },
+
   // Common
   'common.view': {
     th: 'ดู',
@@ -135,7 +237,7 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
       console.warn(`Missing translation for key: ${key}`);
       return key;
     }
-    return translation[language] || translation.en || key;
+    return (translation[language] as string) || (translation.en as string) || key;
   };
 
   return (
