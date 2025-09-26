@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useWebSocket } from '../../../hooks/useWebSocket';
 import { getProductById, getBidsForProduct, Product, Bid } from '../../../lib/mockData';
+import { auth, User } from '../../../lib/auth';
 import CountdownTimer from '../../../components/CountdownTimer';
 import BidForm from '../../../components/BidForm';
 import BidHistory from '../../../components/BidHistory';
@@ -19,7 +20,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const [activeTab, setActiveTab] = useState('details');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [currentUser] = useState({ id: 'user_123', name: 'User***123' }); // Mock user
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   
   // WebSocket connection for real-time updates
   const {
@@ -30,8 +31,28 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     isConnected
   } = useWebSocket('ws://localhost:3001');
 
+  // Load current user
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const user = await auth.getUser();
+        setCurrentUser(user);
+      } catch (err) {
+        console.error('Failed to load user:', err);
+        // If no user is logged in, redirect to login
+        if (!auth.isAuthenticated()) {
+          window.location.href = '/auth/login';
+        }
+      }
+    };
+
+    loadUser();
+  }, []);
+
   // Load initial data
   useEffect(() => {
+    if (!currentUser) return; // Wait for user to be loaded
+    
     const loadProductData = () => {
       try {
         const foundProduct = getProductById(params.id);
@@ -57,9 +78,11 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     
     // Leave auction room on unmount
     return () => {
-      leaveAuction(params.id, currentUser.id);
+      if (currentUser) {
+        leaveAuction(params.id, currentUser.id);
+      }
     };
-  }, [params.id, joinAuction, leaveAuction, currentUser.id]);
+  }, [params.id, joinAuction, leaveAuction, currentUser]);
 
   // Handle WebSocket messages
   useEffect(() => {
@@ -92,48 +115,62 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   }, [lastMessage, params.id]);
 
   const handleBidSubmit = async (amount: number) => {
-    if (!product) return;
+    if (!product || !currentUser) {
+      window.location.href = '/auth/login';
+      return;
+    }
     
     try {
-      // Send bid via API
-      const response = await fetch('/api/bids', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          productId: params.id,
-          amount,
-          userId: currentUser.id,
-          bidderName: currentUser.name
-        }),
-      });
-
-      const result = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to place bid');
-      }
-      
-      // Also send via WebSocket for real-time updates
-      sendBid(params.id, amount, currentUser.id);
-      
-      // Update local state immediately for better UX
+      // For demo mode, simulate bid placement locally
+      // Create new bid with current user info
       const newBid: Bid = {
-        id: result.data.bid.id,
+        id: `bid_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         productId: params.id,
-        bidder: currentUser.name,
+        bidder: currentUser.name || currentUser.username || 'ผู้ใช้',
         bidderId: currentUser.id,
         amount,
         time: new Date().toISOString()
       };
       
+      // Update bids list immediately
       setBids(prev => [newBid, ...prev]);
+      
+      // Update product state
       setProduct(prev => prev ? {
         ...prev,
         currentPrice: amount,
         bidCount: prev.bidCount + 1
       } : null);
+      
+      // Bid placed successfully - no alert needed
+      
+      // Try to also send via API (optional - won't break if fails)
+      try {
+        await fetch('/api/bids', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            productId: params.id,
+            amount,
+            userId: currentUser.id,
+            bidderName: currentUser.name
+          }),
+        });
+      } catch (apiError) {
+        // API call failed but local update succeeded - continue
+        console.log('API call failed, but bid was processed locally');
+      }
+      
+      // Also try WebSocket (optional)
+      try {
+        if (currentUser) {
+          sendBid(params.id, amount, currentUser.id);
+        }
+      } catch (wsError) {
+        console.log('WebSocket failed, but bid was processed locally');
+      }
       
     } catch (err) {
       throw new Error(err instanceof Error ? err.message : 'Failed to place bid');
@@ -143,18 +180,33 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const handleAuctionEnd = () => {
     if (!product) return;
     
-    if (product.bidCount > 0) {
+    if (product.bidCount > 0 && bids.length > 0) {
+      // Get the highest bidder (first bid in the sorted array)
+      const winningBid = bids[0];
+      
       // Someone won the auction
       setProduct(prev => prev ? {
         ...prev,
         hasWinner: true,
+        winnerId: winningBid.bidderId,
         isActive: false
       } : null);
       
-      // Redirect to payment after 3 seconds
+      // Store winner info for display
+      localStorage.setItem(`auction_winner_${product.id}`, JSON.stringify({
+        winnerId: winningBid.bidderId,
+        winnerName: winningBid.bidder,
+        winningPrice: winningBid.amount,
+        winTime: new Date().toISOString()
+      }));
+      
+      // Auction ended - redirect to payment
       setTimeout(() => {
         window.location.href = '/payment';
-      }, 3000);
+      }, 1000);
+    } else {
+      // No bids, reset auction
+      handleAuctionReset();
     }
   };
 
@@ -235,7 +287,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     <div className="container mx-auto px-4 py-6 max-w-6xl">
       {/* Breadcrumb */}
       <nav className="mb-6 text-sm">
-        <Link href="/" className="text-blue-600 hover:text-blue-800">Home</Link>
+        <Link href="/" className="text-orange-600 hover:text-blue-800">Home</Link>
         <span className="mx-2 text-gray-500">/</span>
         <span className="text-gray-700">Product Details</span>
       </nav>
@@ -267,8 +319,8 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                   🏆 Auction Won!
                 </span>
               ) : product.isActive ? (
-                <span className="bg-red-600 text-white px-3 py-1 rounded-full text-sm font-medium animate-pulse">
-                  🔴 LIVE AUCTION
+                <span className="bg-green-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                  ⏰ Active Auction
                 </span>
               ) : (
                 <span className="bg-gray-600 text-white px-3 py-1 rounded-full text-sm font-medium">
@@ -294,8 +346,10 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             <p className="text-gray-600">{product.description}</p>
           </div>
 
+          {/* Winner announcement removed - no notification when auction ends */}
+
           {/* Price Information & Timer */}
-          <div className="bg-blue-50 p-4 rounded-lg">
+          <div className="bg-orange-50 p-4 rounded-lg">
             <div className="grid grid-cols-2 gap-4 mb-4">
               <div>
                 <p className="text-sm text-gray-600">Starting Price</p>
@@ -303,7 +357,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               </div>
               <div>
                 <p className="text-sm text-gray-600">Current Bid</p>
-                <p className="text-2xl font-bold text-blue-600">
+                <p className="text-2xl font-bold text-orange-600">
                   {formatCurrency(product.currentPrice)}
                 </p>
               </div>
@@ -330,8 +384,8 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
           <BidForm
             product={product}
             onBidSubmit={handleBidSubmit}
-            isAuthenticated={true} // Mock authentication
-            currentUserId={currentUser.id}
+            isAuthenticated={!!currentUser}
+            currentUserId={currentUser?.id || ''}
             isLoading={false}
           />
 
@@ -351,7 +405,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             onClick={() => setActiveTab('details')}
             className={`py-2 px-1 border-b-2 font-medium text-sm ${
               activeTab === 'details'
-                ? 'border-blue-500 text-blue-600'
+                ? 'border-orange-500 text-orange-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -361,7 +415,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             onClick={() => setActiveTab('history')}
             className={`py-2 px-1 border-b-2 font-medium text-sm ${
               activeTab === 'history'
-                ? 'border-blue-500 text-blue-600'
+                ? 'border-orange-500 text-orange-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -410,7 +464,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 <div className="bg-green-50 p-3 rounded">
                   <p className="font-medium text-green-800">✓ Free shipping within Thailand</p>
                 </div>
-                <div className="bg-blue-50 p-3 rounded">
+                <div className="bg-orange-50 p-3 rounded">
                   <p className="font-medium text-blue-800">💳 Multiple payment options available</p>
                 </div>
                 <div className="bg-yellow-50 p-3 rounded">

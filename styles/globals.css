@@ -23,4 +23,354 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dark mode styles */
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+}
+
+.dark body {
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f0f0f 75%, #000000 100%);
+  color: #ffffff;
+  position: relative;
+}
+
+.dark body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(251, 191, 36, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 40% 80%, rgba(14, 165, 233, 0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Dark mode component styles */
+.dark .bg-white {
+  background: linear-gradient(135deg, #1a1a1a 0%, #0d1421 50%, #1a1a1a 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #2563eb !important;
+  box-shadow: 
+    0 0 5px rgba(37, 99, 235, 0.2),
+    0 0 10px rgba(37, 99, 235, 0.1),
+    inset 0 0 3px rgba(251, 191, 36, 0.05) !important;
+}
+
+.dark .bg-gray-50 {
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%) !important;
+  border: 1px solid rgba(59, 130, 246, 0.2) !important;
+}
+
+.dark .bg-gray-100 {
+  background: linear-gradient(135deg, #1a1a1a 0%, #16213e 50%, #1a1a1a 100%) !important;
+  border: 1px solid #1e40af !important;
+  box-shadow: 0 0 8px rgba(30, 64, 175, 0.3) !important;
+}
+
+.dark .bg-gray-200 {
+  background: linear-gradient(135deg, #2a2a2a 0%, #1e3a8a 50%, #2a2a2a 100%) !important;
+  border: 1px solid #3b82f6 !important;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.4) !important;
+}
+
+.dark .text-gray-900 {
+  color: #ffffff !important;
+  text-shadow: 0 0 5px rgba(59, 130, 246, 0.5) !important;
+}
+
+.dark .text-gray-800 {
+  color: #f0f0f0 !important;
+  text-shadow: 0 0 5px rgba(96, 165, 250, 0.4) !important;
+}
+
+.dark .text-gray-700 {
+  color: #e0e0e0 !important;
+  text-shadow: 0 0 3px rgba(147, 197, 253, 0.3) !important;
+}
+
+.dark .text-gray-600 {
+  color: #d0d0d0 !important;
+}
+
+.dark .text-gray-500 {
+  color: #c0c0c0 !important;
+}
+
+.dark .border-gray-200 {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 5px rgba(37, 99, 235, 0.3) !important;
+}
+
+.dark .border-gray-300 {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.4) !important;
+}
+
+/* Dark mode neon effects - Night City Style */
+.dark .bg-orange-600 {
+  background: linear-gradient(135deg, #1e40af, #3b82f6, #1e40af) !important;
+  box-shadow: 
+    0 0 10px rgba(59, 130, 246, 0.4), 
+    0 0 20px rgba(59, 130, 246, 0.2), 
+    0 0 30px rgba(59, 130, 246, 0.1),
+    inset 0 0 5px rgba(251, 191, 36, 0.15),
+    inset 0 0 3px rgba(14, 165, 233, 0.1) !important;
+  border: 1px solid #60a5fa !important;
+  position: relative;
+}
+
+.dark .bg-orange-600::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #3b82f6, #fbbf24, #06b6d4, #3b82f6);
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0.3;
+  animation: neonBorder 3s linear infinite;
+}
+
+.dark .text-orange-600 {
+  color: #60a5fa !important;
+  text-shadow: 
+    0 0 5px rgba(96, 165, 250, 0.6), 
+    0 0 10px rgba(96, 165, 250, 0.4),
+    0 0 15px rgba(96, 165, 250, 0.2) !important;
+  position: relative;
+}
+
+.dark .hover\:bg-orange-700:hover {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb, #1d4ed8) !important;
+  box-shadow: 
+    0 0 25px rgba(37, 99, 235, 0.8), 
+    0 0 50px rgba(37, 99, 235, 0.6), 
+    0 0 75px rgba(37, 99, 235, 0.4),
+    inset 0 0 15px rgba(251, 191, 36, 0.4),
+    inset 0 0 8px rgba(14, 165, 233, 0.3) !important;
+  transform: translateY(-2px) scale(1.02) !important;
+  transition: all 0.3s ease !important;
+}
+
+/* Additional Night City elements */
+.dark .bg-green-600 {
+  background: linear-gradient(135deg, #0ea5e9, #06b6d4, #0ea5e9) !important;
+  box-shadow: 
+    0 0 15px rgba(14, 165, 233, 0.5), 
+    0 0 30px rgba(14, 165, 233, 0.3),
+    inset 0 0 8px rgba(251, 191, 36, 0.2) !important;
+  border: 1px solid #22d3ee !important;
+}
+
+.dark .text-green-700 {
+  color: #22d3ee !important;
+  text-shadow: 
+    0 0 8px rgba(34, 211, 238, 0.7),
+    0 0 16px rgba(34, 211, 238, 0.5) !important;
+}
+
+.dark .text-green-800 {
+  color: #67e8f9 !important;
+  text-shadow: 
+    0 0 10px rgba(103, 232, 249, 0.8),
+    0 0 20px rgba(103, 232, 249, 0.6) !important;
+}
+
+/* Navigation and Header styles */
+.dark header {
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%) !important;
+  border-bottom: 2px solid #2563eb !important;
+  box-shadow: 
+    0 4px 20px rgba(37, 99, 235, 0.3),
+    0 0 40px rgba(37, 99, 235, 0.1) !important;
+}
+
+/* Card and container enhancements */
+.dark .shadow-lg {
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(59, 130, 246, 0.2),
+    inset 0 1px 0 rgba(251, 191, 36, 0.1) !important;
+}
+
+.dark .rounded-lg {
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  position: relative;
+}
+
+.dark .rounded-lg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(251, 191, 36, 0.05), rgba(14, 165, 233, 0.08));
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Neon glow animations - Night City Style */
+@keyframes neonGlow {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px rgba(59, 130, 246, 0.5), 
+      0 0 10px rgba(59, 130, 246, 0.5), 
+      0 0 15px rgba(59, 130, 246, 0.5),
+      0 0 20px rgba(251, 191, 36, 0.2);
+  }
+  50% {
+    box-shadow: 
+      0 0 10px rgba(59, 130, 246, 0.8), 
+      0 0 20px rgba(59, 130, 246, 0.8), 
+      0 0 30px rgba(59, 130, 246, 0.8),
+      0 0 40px rgba(251, 191, 36, 0.4);
+  }
+}
+
+@keyframes cyberpunkFlicker {
+  0%, 95%, 100% {
+    opacity: 1;
+    text-shadow: 
+      0 0 10px rgba(96, 165, 250, 0.8),
+      0 0 20px rgba(96, 165, 250, 0.6),
+      0 0 30px rgba(251, 191, 36, 0.3);
+  }
+  96%, 99% {
+    opacity: 0.8;
+    text-shadow: 
+      0 0 5px rgba(96, 165, 250, 0.4),
+      0 0 10px rgba(96, 165, 250, 0.3);
+  }
+}
+
+@keyframes neonBorder {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes electricPulse {
+  0%, 100% {
+    box-shadow: 
+      0 0 5px rgba(59, 130, 246, 0.4),
+      0 0 10px rgba(59, 130, 246, 0.3),
+      0 0 15px rgba(251, 191, 36, 0.2);
+  }
+  25% {
+    box-shadow: 
+      0 0 8px rgba(14, 165, 233, 0.6),
+      0 0 16px rgba(14, 165, 233, 0.4),
+      0 0 24px rgba(251, 191, 36, 0.3);
+  }
+  50% {
+    box-shadow: 
+      0 0 12px rgba(59, 130, 246, 0.8),
+      0 0 24px rgba(59, 130, 246, 0.6),
+      0 0 36px rgba(251, 191, 36, 0.4);
+  }
+  75% {
+    box-shadow: 
+      0 0 10px rgba(251, 191, 36, 0.7),
+      0 0 20px rgba(251, 191, 36, 0.5),
+      0 0 30px rgba(59, 130, 246, 0.3);
+  }
+}
+
+.dark .animate-neon {
+  animation: neonGlow 2s ease-in-out infinite;
+}
+
+.dark .animate-flicker {
+  animation: cyberpunkFlicker 3s ease-in-out infinite;
+}
+
+.dark .animate-electric {
+  animation: electricPulse 4s ease-in-out infinite;
+}
+
+/* Special Night City effects */
+.dark .bg-blue-600 {
+  background: linear-gradient(135deg, #1e40af, #3b82f6, #2563eb) !important;
+  box-shadow: 
+    0 0 20px rgba(59, 130, 246, 0.6),
+    inset 0 0 10px rgba(251, 191, 36, 0.2) !important;
+}
+
+.dark .text-blue-600 {
+  color: #60a5fa !important;
+  text-shadow: 0 0 10px rgba(96, 165, 250, 0.8) !important;
+}
+
+.dark input, .dark textarea {
+  background: linear-gradient(135deg, #1a1a1a, #0d1421) !important;
+  border: 1px solid #2563eb !important;
+  color: #ffffff !important;
+  box-shadow: 
+    0 0 8px rgba(37, 99, 235, 0.3),
+    inset 0 0 5px rgba(251, 191, 36, 0.1) !important;
+}
+
+.dark input:focus, .dark textarea:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 
+    0 0 15px rgba(59, 130, 246, 0.5),
+    0 0 30px rgba(59, 130, 246, 0.3),
+    inset 0 0 8px rgba(251, 191, 36, 0.2) !important;
+  outline: none !important;
+}
+
+/* Banner Slider Dark Mode */
+.dark .bg-gradient-to-br {
+  position: relative;
+}
+
+.dark .from-orange-600 {
+  background: linear-gradient(135deg, #1e3a8a, #1e40af, #000000) !important;
+}
+
+.dark .from-orange-500 {
+  background: linear-gradient(135deg, #1d4ed8, #3730a3, #312e81) !important;
+}
+
+.dark .from-orange-400 {
+  background: linear-gradient(135deg, #3730a3, #2563eb, #0891b2) !important;
+}
+
+.dark .from-orange-600.via-red-600 {
+  background: linear-gradient(135deg, #1e293b, #1e40af, #312e81) !important;
+}
+
+/* Banner neon overlay effects */
+.dark .bg-gradient-to-br::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 30% 40%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 70% 60%, rgba(251, 191, 36, 0.05) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dark .bg-gradient-to-br > * {
+  position: relative;
+  z-index: 2;
 }

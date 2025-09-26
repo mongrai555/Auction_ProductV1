@@ -1,78 +1,3 @@
-import { mockProducts, resetAuction, setAuctionWinner, Product } from '../lib/mockData';
-import CountdownTimer from '../components/CountdownTimer';
-
-export default function Home() {
-  const { t } = useLanguage();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const productsPerPage = 12;
-
-  useEffect(() => {
-    // Initialize products
-    setProducts(mockProducts);
-  }, []);
-
-  const handleAuctionEnd = (productId: string) => {
-    const product = products.find(p => p.id === productId);
-    if (product && product.bidCount > 0) {
-      // Someone won the auction
-      setAuctionWinner(productId, 'winner_123');
-      setProducts(prev => 
-        prev.map(p => 
-          p.id === productId 
-            ? { ...p, hasWinner: true, isActive: false }
-            : p
-        )
-      );
-      // Redirect to payment page (simulate)
-      // Alert notification removed
-    } else {
-      // No bids, reset auction
-      handleAuctionReset(productId);
-    }
-  };
-
-  const handleAuctionReset = (productId: string) => {
-    resetAuction(productId);
-    setProducts(prev => 
-      prev.map(p => {
-        if (p.id === productId) {
-          const now = new Date();
-          return {
-            ...p,
-            startDate: now.toISOString(),
-            endDate: new Date(now.getTime() + p.auctionDuration * 60 * 60 * 1000).toISOString(),
-            currentPrice: p.startPrice,
-            bidCount: 0,
-            hasWinner: false,
-            winnerId: undefined,
-            isActive: true
-          };
-        }
-        return p;
-      })
-    );
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('th-TH', {
-      style: 'currency',
-      currency: 'THB'
-    }).format(amount);
-  };
-
-  const categories = ['All', ...Array.from(new Set(products.map(p => p.category)))];
-  
-  const filteredProducts = selectedCategory === 'All' 
-    ? products 
-    : products.filter(p => p.category === selectedCategory);
-  
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
-  const startIndex = (currentPage - 1) * productsPerPage;
-  const displayedProducts = filteredProducts.slice(startIndex, startIndex + productsPerPage);
-
->>>>>>> feature/history
 'use client';
 import Link from "next/link";
 import { useLanguage } from "../lib/language";
@@ -80,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { auth, User } from '../lib/auth';
 import { mockProducts, resetAuction, setAuctionWinner, Product } from '../lib/mockData';
 import CountdownTimer from '../components/CountdownTimer';
+import BannerSlider from '../components/BannerSlider';
 
 export default function Home() {
   const { t } = useLanguage();
@@ -125,19 +51,22 @@ export default function Home() {
   };
 
   const handleAuctionEnd = (productId: string) => {
-    const product = products.find(p => p.id === productId);
+    const product = products.find((p: Product) => p.id === productId);
     if (product && product.bidCount > 0) {
+      // Simulate getting the highest bidder
+      const winnerName = `ผู้ใช้***${Math.floor(Math.random() * 999) + 100}`;
+      
       // Someone won the auction
       setAuctionWinner(productId, 'winner_123');
-      setProducts(prev => 
-        prev.map(p => 
+      setProducts((prev: Product[]) => 
+        prev.map((p: Product) => 
           p.id === productId 
             ? { ...p, hasWinner: true, isActive: false }
             : p
         )
       );
-      // Redirect to payment page (simulate)
-      // Alert notification removed
+      
+      // Auction ended - no notification needed
     } else {
       // No bids, reset auction
       handleAuctionReset(productId);
@@ -146,8 +75,8 @@ export default function Home() {
 
   const handleAuctionReset = (productId: string) => {
     resetAuction(productId);
-    setProducts(prev => 
-      prev.map(p => {
+    setProducts((prev: Product[]) => 
+      prev.map((p: Product) => {
         if (p.id === productId) {
           const now = new Date();
           return {
@@ -173,164 +102,28 @@ export default function Home() {
     }).format(amount);
   };
 
-  const categories = ['All', ...Array.from(new Set(products.map(p => p.category)))];
+  const categories = ['All', ...Array.from(new Set(products.map((p: Product) => p.category)))];
   
   const filteredProducts = selectedCategory === 'All' 
     ? products 
-    : products.filter(p => p.category === selectedCategory);
-  
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
-  const startIndex = (currentPage - 1) * productsPerPage;
-  const displayedProducts = filteredProducts.slice(startIndex, startIndex + productsPerPage);
-=======
-import { mockProducts, resetAuction, setAuctionWinner, Product } from '../lib/mockData';
-import CountdownTimer from '../components/CountdownTimer';
-
-export default function Home() {
-  const { t } = useLanguage();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const productsPerPage = 12;
-
-  useEffect(() => {
-    // Initialize products
-    setProducts(mockProducts);
-  }, []);
-
-  const handleAuctionEnd = (productId: string) => {
-    const product = products.find(p => p.id === productId);
-    if (product && product.bidCount > 0) {
-      // Someone won the auction
-      setAuctionWinner(productId, 'winner_123');
-      setProducts(prev => 
-        prev.map(p => 
-          p.id === productId 
-            ? { ...p, hasWinner: true, isActive: false }
-            : p
-        )
-      );
-      // Redirect to payment page (simulate)
-      // Alert notification removed
-    } else {
-      // No bids, reset auction
-      handleAuctionReset(productId);
-    }
-  };
-
-  const handleAuctionReset = (productId: string) => {
-    resetAuction(productId);
-    setProducts(prev => 
-      prev.map(p => {
-        if (p.id === productId) {
-          const now = new Date();
-          return {
-            ...p,
-            startDate: now.toISOString(),
-            endDate: new Date(now.getTime() + p.auctionDuration * 60 * 60 * 1000).toISOString(),
-            currentPrice: p.startPrice,
-            bidCount: 0,
-            hasWinner: false,
-            winnerId: undefined,
-            isActive: true
-          };
-        }
-        return p;
-      })
-    );
-  };
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('th-TH', {
-      style: 'currency',
-      currency: 'THB'
-    }).format(amount);
-  };
-
-  const categories = ['All', ...Array.from(new Set(products.map(p => p.category)))];
-  
-  const filteredProducts = selectedCategory === 'All' 
-    ? products 
-    : products.filter(p => p.category === selectedCategory);
+    : products.filter((p: Product) => p.category === selectedCategory);
   
   const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
   const startIndex = (currentPage - 1) * productsPerPage;
   const displayedProducts = filteredProducts.slice(startIndex, startIndex + productsPerPage);
 
->>>>>>> feature/history
   return (
     <div className="min-h-screen">
+      {/* Banner Slider */}
+      <BannerSlider />
+      
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-purple-700 text-white overflow-hidden">
+      <section className="relative bg-gradient-to-br from-orange-600 via-orange-700 to-red-700 text-white overflow-hidden">
         <div className="absolute inset-0 bg-black opacity-10"></div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 leading-tight">
-              {t('home.welcome')}
-              <span className="block text-yellow-300">{t('home.platform')}</span>
-            </h1>
-            <p className="text-lg sm:text-xl md:text-2xl mb-6 sm:mb-8 text-blue-100 leading-relaxed">
-              {t('home.subtitle')}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <a 
-                href="#auctions" 
-                className="w-full sm:w-auto bg-white text-blue-600 px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors text-center shadow-lg"
-              >
-                View Live Auctions
-              </a>
-              <Link 
-                href="/auth/register" 
-                className="w-full sm:w-auto bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors text-center"
-              >
-                {t('home.join')}
-              </Link>
-            </div>
->>>>>>> feature/history
         <div className="relative container mx-auto px-4 py-12 sm:py-16 lg:py-20">
           <div className="text-center max-w-4xl mx-auto">
-            {!isLoading && user ? (
-              /* Authenticated User Welcome */
-              <>
-                <div className="mb-6">
-                  <div className="flex justify-center mb-4">
-                    {user.profileImage ? (
-                      <img
-                        src={user.profileImage}
-                        alt="Profile"
-                        className="w-20 h-20 rounded-full border-4 border-white shadow-lg"
-                      />
-                    ) : (
-                      <div className="w-20 h-20 rounded-full bg-white bg-opacity-20 flex items-center justify-center border-4 border-white shadow-lg">
-                        <span className="text-2xl font-bold text-white">
-                          {getUserDisplayName(user).charAt(0).toUpperCase()}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 leading-tight">
-                    ยินดีต้อนรับ, {getUserDisplayName(user)}!
-                    <span className="block text-yellow-300 mt-2">สู่แพลตฟอร์มประมูล</span>
-                  </h1>
-                  <p className="text-lg sm:text-xl mb-6 text-blue-100 leading-relaxed">
-                    เริ่มต้นประมูลสินค้าที่คุณสนใจ หรือขายสินค้าของคุณเอง
-                  </p>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                  <a 
-                    href="#auctions" 
-                    className="w-full sm:w-auto bg-white text-blue-600 px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors text-center shadow-lg"
-                  >
-                    ดูประมูลสด
-                  </a>
-                  <Link 
-                    href="/my-auctions" 
-                    className="w-full sm:w-auto bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors text-center"
-                  >
-                    การประมูลของฉัน
-                  </Link>
-                </div>
-              </>
-            ) : (
-              /* Guest User Welcome */
+            {!isLoading && !user && (
+              /* Guest User Welcome - Only show for non-authenticated users */
               <>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 leading-tight">
                   {t('home.welcome')}
@@ -342,42 +135,19 @@ export default function Home() {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                   <a 
                     href="#auctions" 
-                    className="w-full sm:w-auto bg-white text-blue-600 px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors text-center shadow-lg"
+                    className="w-full sm:w-auto bg-white text-orange-600 px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors text-center shadow-lg"
                   >
                     View Live Auctions
                   </a>
                   <Link 
                     href="/auth/register" 
-                    className="w-full sm:w-auto bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors text-center"
+                    className="w-full sm:w-auto bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-white hover:text-orange-600 transition-colors text-center"
                   >
                     {t('home.join')}
                   </Link>
                 </div>
               </>
             )}
-=======
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 leading-tight">
-              {t('home.welcome')}
-              <span className="block text-yellow-300">{t('home.platform')}</span>
-            </h1>
-            <p className="text-lg sm:text-xl md:text-2xl mb-6 sm:mb-8 text-blue-100 leading-relaxed">
-              {t('home.subtitle')}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <a 
-                href="#auctions" 
-                className="w-full sm:w-auto bg-white text-blue-600 px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors text-center shadow-lg"
-              >
-                View Live Auctions
-              </a>
-              <Link 
-                href="/auth/register" 
-                className="w-full sm:w-auto bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors text-center"
-              >
-                {t('home.join')}
-              </Link>
-            </div>
->>>>>>> feature/history
           </div>
         </div>
       </section>
@@ -405,7 +175,7 @@ export default function Home() {
                 }}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   selectedCategory === category
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-orange-600 text-white'
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                 }`}
               >
@@ -432,7 +202,7 @@ export default function Home() {
                       </span>
                     ) : product.isActive ? (
                       <span className="bg-red-600 text-white px-2 py-1 rounded-full text-xs font-medium animate-pulse">
-                        🔴 LIVE
+                        ⏰ Active
                       </span>
                     ) : (
                       <span className="bg-gray-600 text-white px-2 py-1 rounded-full text-xs font-medium">
@@ -442,7 +212,7 @@ export default function Home() {
                   </div>
                   {/* Duration Badge */}
                   <div className="absolute top-2 left-2">
-                    <span className="bg-blue-600 text-white px-2 py-1 rounded-full text-xs font-medium">
+                    <span className="bg-orange-600 text-white px-2 py-1 rounded-full text-xs font-medium">
                       {product.auctionDuration}h
                     </span>
                   </div>
@@ -457,7 +227,7 @@ export default function Home() {
                   <div className="space-y-2 mb-3">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Current Bid:</span>
-                      <span className="font-bold text-blue-600">
+                      <span className="font-bold text-orange-600">
                         {formatCurrency(product.currentPrice)}
                       </span>
                     </div>
@@ -465,6 +235,13 @@ export default function Home() {
                       <span className="text-gray-600">Bids:</span>
                       <span className="font-medium">{product.bidCount}</span>
                     </div>
+                    {product.hasWinner && (
+                      <div className="bg-green-50 p-2 rounded text-center">
+                        <span className="text-xs text-green-700 font-medium">
+                          🏆 มีผู้ชนะแล้ว!
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Countdown Timer */}
@@ -486,7 +263,7 @@ export default function Home() {
                       product.hasWinner
                         ? 'bg-green-100 text-green-800 cursor-default'
                         : product.isActive
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        ? 'bg-orange-600 text-white hover:bg-blue-700'
                         : 'bg-gray-100 text-gray-600 cursor-default'
                     }`}
                   >
@@ -519,7 +296,7 @@ export default function Home() {
                   onClick={() => setCurrentPage(page)}
                   className={`px-4 py-2 rounded-lg transition-colors ${
                     currentPage === page
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-orange-600 text-white'
                       : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                   }`}
                 >
@@ -554,7 +331,7 @@ export default function Home() {
               <div className="text-center">
                 <Link 
                   href="/product/1" 
-                  className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium transition-colors"
+                  className="inline-flex items-center text-orange-600 hover:text-blue-800 font-medium transition-colors"
                 >
                   {t('common.view')} →
                 </Link>

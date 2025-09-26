@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Product, Bid } from '../lib/mockData';
+import { auth, User } from '../lib/auth';
 
 interface BidFormProps {
   product: Product;
@@ -24,10 +25,20 @@ export default function BidForm({
   const [bidAmount, setBidAmount] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   const minBidAmount = product.currentPrice + minimumIncrement;
 
   useEffect(() => {
+    // Get current user for display
+    const getCurrentUser = async () => {
+      if (auth.isAuthenticated()) {
+        const userData = await auth.getUser();
+        setCurrentUser(userData);
+      }
+    };
+    getCurrentUser();
+    
     // Reset bid amount when product changes
     setBidAmount('');
     setError('');
@@ -102,10 +113,10 @@ export default function BidForm({
       <h3 className="text-lg font-semibold mb-4 text-gray-800">Place Your Bid</h3>
       
       {/* Current Price Display */}
-      <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+      <div className="mb-4 p-3 bg-orange-50 rounded-lg">
         <div className="flex justify-between items-center">
           <span className="text-sm text-gray-600">Current Bid:</span>
-          <span className="text-xl font-bold text-blue-600">
+          <span className="text-xl font-bold text-orange-600">
             {formatCurrency(product.currentPrice)}
           </span>
         </div>
@@ -117,6 +128,25 @@ export default function BidForm({
         </div>
       </div>
 
+      {/* Current User Display */}
+      {isAuthenticated && currentUser && (
+        <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+          <div className="flex items-center">
+            <div className="flex-1">
+              <p className="text-sm text-green-700">
+                👤 คุณกำลังประมูลในนาม:
+              </p>
+              <p className="font-semibold text-green-800">
+                {currentUser.name || currentUser.username || currentUser.email?.split('@')[0] || 'ผู้ใช้'}
+              </p>
+            </div>
+            <div className="text-green-600">
+              🏆
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Quick Bid Buttons */}
       <div className="mb-4">
         <p className="text-sm text-gray-600 mb-2">Quick Bid:</p>
@@ -126,7 +156,7 @@ export default function BidForm({
               key={increment}
               type="button"
               onClick={() => handleQuickBid(increment)}
-              className="px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded transition-colors"
+              className="px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 text-black dark:text-white rounded transition-colors"
               disabled={isSubmitting || isLoading}
             >
               +{formatCurrency(increment)}
@@ -142,7 +172,7 @@ export default function BidForm({
             Your Bid Amount
           </label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+            <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-black">
               ฿
             </span>
             <input
@@ -155,7 +185,7 @@ export default function BidForm({
               placeholder={minBidAmount.toString()}
               min={minBidAmount}
               step="100"
-              className="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-8 pr-3 py-2 border border-black rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent text-black placeholder-gray-500"
               disabled={isSubmitting || isLoading || !isAuthenticated}
             />
           </div>
@@ -175,7 +205,7 @@ export default function BidForm({
             <div className="flex gap-2">
               <a
                 href="/auth/login"
-                className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium text-center"
+                className="flex-1 bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700 transition-colors font-medium text-center"
               >
                 Login
               </a>

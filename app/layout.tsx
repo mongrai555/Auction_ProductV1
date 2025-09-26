@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Banner from "../components/Banner";
 import AuthProvider from "../components/AuthProvider";
+import ThemeToggle from "../components/ThemeToggle";
 import { LanguageProvider } from "../lib/language";
 import "../styles/globals.css";
 
@@ -36,6 +37,7 @@ export default function RootLayout({
             <main className="min-h-screen bg-gray-50">
               {children}
             </main>
+            <ThemeToggle />
           </LanguageProvider>
         </AuthProvider>
       </body>

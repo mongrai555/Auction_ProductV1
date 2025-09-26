@@ -84,17 +84,17 @@ export default function CountdownTimer({
     return () => clearInterval(timer);
   }, [endDate, onTimeUp, onReset, hasActiveBids, isEnded]);
 
-  const formatTime = (time: TimeLeft) => {
-    if (compact) {
-      if (time.days > 0) {
-        return `${time.days}d ${time.hours}h ${time.minutes}m`;
-      } else if (time.hours > 0) {
-        return `${time.hours}h ${time.minutes}m ${time.seconds}s`;
-      } else {
-        return `${time.minutes}m ${time.seconds}s`;
-      }
+  const formatTimeString = (time: TimeLeft): string => {
+    if (time.days > 0) {
+      return `${time.days}d ${time.hours}h ${time.minutes}m`;
+    } else if (time.hours > 0) {
+      return `${time.hours}h ${time.minutes}m ${time.seconds}s`;
+    } else {
+      return `${time.minutes}m ${time.seconds}s`;
     }
-    
+  };
+
+  const formatTimeObject = (time: TimeLeft) => {
     return {
       days: time.days.toString().padStart(2, '0'),
       hours: time.hours.toString().padStart(2, '0'),
@@ -128,7 +128,7 @@ export default function CountdownTimer({
   }
 
   if (compact) {
-    const timeString = formatTime(timeLeft);
+    const timeString = formatTimeString(timeLeft);
     const urgentClass = timeLeft.total < 3600000 ? 'text-red-600' : 
                        timeLeft.total < 7200000 ? 'text-orange-600' : 'text-green-600';
     
@@ -139,7 +139,7 @@ export default function CountdownTimer({
     );
   }
 
-  const formattedTime = formatTime(timeLeft);
+  const formattedTime = formatTimeObject(timeLeft);
   const urgentClass = timeLeft.total < 3600000 ? 'border-red-500 bg-red-50' : 
                      timeLeft.total < 7200000 ? 'border-orange-500 bg-orange-50' : 'border-green-500 bg-green-50';
   
@@ -152,28 +152,28 @@ export default function CountdownTimer({
       <div className="grid grid-cols-4 gap-2 text-center">
         <div className="bg-white p-2 rounded">
           <div className="text-2xl font-bold text-gray-800">
-            {typeof formattedTime === 'object' ? formattedTime.days : '00'}
+            {formattedTime.days}
           </div>
           <div className="text-xs text-gray-600">DAYS</div>
         </div>
         
         <div className="bg-white p-2 rounded">
           <div className="text-2xl font-bold text-gray-800">
-            {typeof formattedTime === 'object' ? formattedTime.hours : '00'}
+            {formattedTime.hours}
           </div>
           <div className="text-xs text-gray-600">HOURS</div>
         </div>
         
         <div className="bg-white p-2 rounded">
           <div className="text-2xl font-bold text-gray-800">
-            {typeof formattedTime === 'object' ? formattedTime.minutes : '00'}
+            {formattedTime.minutes}
           </div>
           <div className="text-xs text-gray-600">MINS</div>
         </div>
         
         <div className="bg-white p-2 rounded">
           <div className="text-2xl font-bold text-gray-800">
-            {typeof formattedTime === 'object' ? formattedTime.seconds : '00'}
+            {formattedTime.seconds}
           </div>
           <div className="text-xs text-gray-600">SECS</div>
         </div>

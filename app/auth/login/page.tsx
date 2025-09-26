@@ -33,42 +33,93 @@ export default function LoginPage() {
     setError('');
   };
 
+  const handleQuickLogin = (userType: 'buyer' | 'seller' | 'admin') => {
+    const mockUsers = {
+      buyer: {
+        id: 'buyer_123',
+        email: 'buyer@demo.com',
+        name: 'นายสมชาย ซื้อดี',
+        username: 'somchai_buyer',
+        phone: '0812345678',
+        profileImage: null,
+        emailVerified: true,
+        phoneVerified: true
+      },
+      seller: {
+        id: 'seller_123',
+        email: 'seller@demo.com',
+        name: 'นางมาลี ขายดี',
+        username: 'malee_seller',
+        phone: '0898765432',
+        profileImage: null,
+        emailVerified: true,
+        phoneVerified: true
+      },
+      admin: {
+        id: 'admin_123',
+        email: 'admin@demo.com',
+        name: 'นายอนุชา จัดการ',
+        username: 'anucha_admin',
+        phone: '0611111111',
+        profileImage: null,
+        emailVerified: true,
+        phoneVerified: true
+      }
+    };
+
+    const selectedUser = mockUsers[userType];
+    const mockToken = 'mock_token_' + userType + '_' + Date.now();
+    
+    // Store mock data in localStorage
+    localStorage.setItem('auth_token', mockToken);
+    localStorage.setItem('user_data', JSON.stringify(selectedUser));
+    
+    setSuccess(`เข้าสู่ระบบในฐานะ ${userType.toUpperCase()} สำเร็จ!`);
+    
+    // Emit custom event to notify other components of auth change
+    window.dispatchEvent(new CustomEvent('authStateChanged'));
+    
+    setTimeout(() => {
+      router.push('/');
+      window.location.reload();
+    }, 1500);
+  };
+
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     
+    // Simple simulation - accept any credentials
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          step: 'password',
-          email: formData.loginMethod === 'phone' ? undefined : formData.email,
-          phone: formData.loginMethod === 'phone' ? formData.phone : undefined,
-          password: formData.password,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        // Store token and user data
-        localStorage.setItem('auth_token', data.token);
-        localStorage.setItem('user_data', JSON.stringify(data.user));
-        
-        setSuccess('เข้าสู่ระบบสำเร็จ! กำลังเข้าสู่หน้าหลัก...');
-        
-        // Emit custom event to notify other components of auth change
-        window.dispatchEvent(new CustomEvent('authStateChanged'));
-        
-        setTimeout(() => {
-          router.push('/');
-          window.location.reload(); // Force reload to update auth state
-        }, 1500);
-      } else {
-        setError(data.error || 'เกิดข้อผิดพลาด');
-      }
+      // Create mock user data
+      const mockUser = {
+        id: 'mock_user_123',
+        email: formData.email || 'user@example.com',
+        name: 'สมชาย ใจดี',
+        username: 'somchai_jaidee',
+        phone: formData.phone || '0812345678',
+        profileImage: null,
+        emailVerified: true,
+        phoneVerified: true
+      };
+      
+      const mockToken = 'mock_token_' + Date.now();
+      
+      // Store mock data in localStorage
+      localStorage.setItem('auth_token', mockToken);
+      localStorage.setItem('user_data', JSON.stringify(mockUser));
+      
+      setSuccess('เข้าสู่ระบบสำเร็จ! กำลังเข้าสู่หน้าหลัก...');
+      
+      // Emit custom event to notify other components of auth change
+      window.dispatchEvent(new CustomEvent('authStateChanged'));
+      
+      setTimeout(() => {
+        router.push('/');
+        window.location.reload(); // Force reload to update auth state
+      }, 1500);
+      
     } catch {
       setError('เกิดข้อผิดพลาดในการเชื่อมต่อ');
     } finally {
@@ -95,6 +146,22 @@ export default function LoginPage() {
               สมัครสมาชิก
             </Link>
           </p>
+          
+          {/* Demo Login Notice */}
+          <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-md">
+            <div className="text-center">
+              <h3 className="text-sm font-medium text-yellow-800 mb-2">
+                🎭 การจำลอง (Demo Mode)
+              </h3>
+              <p className="text-xs text-yellow-700 mb-2">
+                ใส่ข้อมูลใดก็ได้เพื่อเข้าสู่ระบบแบบจำลอง
+              </p>
+              <div className="text-xs text-yellow-600">
+                <p>📧 อีเมล: ใส่อีเมลใดก็ได้</p>
+                <p>🔑 รหัสผ่าน: ใส่รหัสใดก็ได้</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <form className="mt-8 space-y-6">
@@ -110,7 +177,44 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Login Method Selection */}
+          {/* Quick Demo Login Buttons */}
+          <div className="mb-6">
+            <p className="text-center text-sm text-gray-600 mb-3">
+              ลองเข้าสู่ระบบด่วน (Quick Demo Login):
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => handleQuickLogin('buyer')}
+                className="bg-blue-500 text-white px-3 py-2 rounded text-xs hover:bg-blue-600 transition-colors"
+              >
+                🛍️ ผู้ซื้อ
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickLogin('seller')}
+                className="bg-green-500 text-white px-3 py-2 rounded text-xs hover:bg-green-600 transition-colors"
+              >
+                💼 ผู้ขาย
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickLogin('admin')}
+                className="bg-red-500 text-white px-3 py-2 rounded text-xs hover:bg-red-600 transition-colors"
+              >
+                ⚙️ แอดมิน
+              </button>
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-300" />
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="px-2 bg-gray-50 text-gray-500">หรือใส่ข้อมูลเอง</span>
+            </div>
+          </div>
           <div className="space-y-4">
             <div className="flex space-x-4">
               <label className="flex items-center text-black">

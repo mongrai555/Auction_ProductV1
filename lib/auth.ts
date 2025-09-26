@@ -8,10 +8,10 @@ const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
 export interface User {
   id: string;
   email: string;
-  name?: string;
-  username?: string;
-  phone?: string;
-  profileImage?: string;
+  name?: string | null;
+  username?: string | null;
+  phone?: string | null;
+  profileImage?: string | null;
   emailVerified: boolean;
   phoneVerified: boolean;
 }
@@ -98,6 +98,11 @@ export const auth = {
     const token = auth.getToken();
     if (!token) return false;
     
+    // For simulation, check if token exists and starts with 'mock_token_'
+    if (token.startsWith('mock_token_')) {
+      return true;
+    }
+    
     const decoded = auth.verifyToken(token);
     return decoded !== null;
   },
@@ -106,12 +111,22 @@ export const auth = {
     if (typeof window !== 'undefined') {
       const userData = localStorage.getItem('user_data');
       if (userData) {
-        return JSON.parse(userData);
+        const user = JSON.parse(userData);
+        // For mock user, return directly
+        if (user.id === 'mock_user_123') {
+          return user;
+        }
+        return user;
       }
     }
     
     const token = auth.getToken();
     if (!token) return null;
+    
+    // If it's a mock token, return null (user data should be in localStorage)
+    if (token.startsWith('mock_token_')) {
+      return null;
+    }
     
     try {
       const response = await fetch('/api/auth/me', {
